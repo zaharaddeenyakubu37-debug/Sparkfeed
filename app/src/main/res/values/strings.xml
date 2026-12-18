@@ -1,0 +1,23 @@
+<resources>
+    <string name="app_name">SparkFeed</string>
+    <string name="tagline">Post ideas, spark discussions, and chat live.</string>
+    <string name="sign_in_with_google">Sign in with Google</string>
+    <string name="sign_out">Sign out</string>
+    <string name="nav_feed">Feed</string>
+    <string name="nav_chat">Chat</string>
+    <string name="nav_profile">Profile</string>
+    <string name="compose_hint">Share a post or pitch an idea...</string>
+    <string name="new_post_title">Create Spark</string>
+    <string name="edit_post_title">Edit Spark</string>
+    <string name="empty_feed_title">No sparks here yet</string>
+    <string name="empty_feed_subtitle">Be the first to share a post or pitch a bold idea to the community.</string>
+    <string name="empty_chat_title">Start a live conversation</string>
+    <string name="empty_chat_subtitle">Create a public topic lounge or start a direct chat with a community member.</string>
+    <string name="insights_chart_title">Community Topic Pulse</string>
+    <string name="insights_chart_subtitle">Posts, ideas &amp; sparks by category</string>
+    <string name="artisans_section_title">Artisans Directory</string>
+    <string name="add_artisan">Add Artisan</string>
+    <string name="empty_artisans_title">No artisans listed yet</string>
+    <string name="empty_artisans_subtitle">List your craft skill, location, and phone so the community can reach you.</string>
+    <string name="continue_as_guest">Continue as Guest</string>
+</resources>

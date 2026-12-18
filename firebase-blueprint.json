@@ -1,0 +1,171 @@
+{
+  "entities": {
+    "PrivateUser": {
+      "title": "PrivateUser",
+      "description": "Private user account metadata including PII isolated to the owning user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the account owner." },
+        "displayName": { "type": "string", "description": "User display name." },
+        "email": { "type": "string", "description": "Private email address (owner-only)." },
+        "bio": { "type": "string", "description": "Short personal bio." },
+        "photoUrl": { "type": "string", "description": "Optional profile avatar URL." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": ["userId", "displayName", "createdAt", "updatedAt"]
+    },
+    "PublicProfile": {
+      "title": "PublicProfile",
+      "description": "Public community member profile without PII.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the member." },
+        "displayName": { "type": "string", "description": "Public display name." },
+        "headline": { "type": "string", "description": "Short role or interest headline." },
+        "bio": { "type": "string", "description": "Public community bio." },
+        "photoUrl": { "type": "string", "description": "Optional public avatar URL." },
+        "visibility": { "type": "string", "enum": ["PUBLIC"], "description": "Visibility scope." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": ["userId", "displayName", "headline", "bio", "visibility", "createdAt", "updatedAt"]
+    },
+    "Post": {
+      "title": "Post",
+      "description": "Community post or idea pitch shared on the feed.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Author Firebase Auth UID." },
+        "authorName": { "type": "string", "description": "Author display name." },
+        "authorPhotoUrl": { "type": "string", "description": "Optional author avatar URL." },
+        "postType": { "type": "string", "enum": ["POST", "IDEA"], "description": "Whether entry is a general post or an idea pitch." },
+        "title": { "type": "string", "description": "Headline or idea title." },
+        "content": { "type": "string", "description": "Main body text." },
+        "category": { "type": "string", "enum": ["Tech", "Design", "Business", "Community", "Creative", "Life"], "description": "Topic category." },
+        "ideaStage": { "type": "string", "enum": ["NONE", "SPARK", "EXPLORING", "BUILDING", "LAUNCHED"], "description": "Maturity stage for ideas." },
+        "visibility": { "type": "string", "enum": ["PUBLIC"], "description": "Feed visibility." },
+        "likesCount": { "type": "integer", "description": "Total likes/sparks count." },
+        "commentsCount": { "type": "integer", "description": "Total comments count." },
+        "lastCommentId": { "type": "string", "description": "ID of most recent comment for atomic batch verification." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": ["userId", "authorName", "postType", "title", "content", "category", "ideaStage", "visibility", "likesCount", "commentsCount", "createdAt", "updatedAt"]
+    },
+    "PostLike": {
+      "title": "PostLike",
+      "description": "Per-user spark/like marker on a post.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Liker Firebase Auth UID." },
+        "postId": { "type": "string", "description": "Target post document ID." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on like." }
+      },
+      "required": ["userId", "postId", "createdAt"]
+    },
+    "PostComment": {
+      "title": "PostComment",
+      "description": "Comment on a community post or idea.",
+      "type": "object",
+      "properties": {
+        "postId": { "type": "string", "description": "Parent post document ID." },
+        "userId": { "type": "string", "description": "Commenter Firebase Auth UID." },
+        "authorName": { "type": "string", "description": "Commenter display name." },
+        "authorPhotoUrl": { "type": "string", "description": "Optional commenter avatar URL." },
+        "text": { "type": "string", "description": "Comment message body." },
+        "visibility": { "type": "string", "enum": ["PUBLIC"], "description": "Visibility scope." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." }
+      },
+      "required": ["postId", "userId", "authorName", "text", "visibility", "createdAt"]
+    },
+    "ChatRoom": {
+      "title": "ChatRoom",
+      "description": "Public community lounge or private direct/group chat room.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "description": "Room title." },
+        "topic": { "type": "string", "description": "Room topic label." },
+        "description": { "type": "string", "description": "Room description." },
+        "visibility": { "type": "string", "enum": ["PUBLIC", "PRIVATE"], "description": "Public lounge or private chat." },
+        "createdBy": { "type": "string", "description": "Creator Firebase Auth UID." },
+        "memberUids": { "type": "array", "description": "Participant UIDs (bounded <= 50)." },
+        "lastMessageText": { "type": "string", "description": "Preview of last message." },
+        "lastMessageSenderName": { "type": "string", "description": "Sender of last message." },
+        "lastMessageId": { "type": "string", "description": "ID of latest message for atomic batch verification." },
+        "messageCount": { "type": "integer", "description": "Total messages sent in room." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": ["name", "topic", "description", "visibility", "createdBy", "memberUids", "lastMessageText", "lastMessageSenderName", "messageCount", "createdAt", "updatedAt"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Real-time message inside a chat room.",
+      "type": "object",
+      "properties": {
+        "roomId": { "type": "string", "description": "Parent chat room ID." },
+        "userId": { "type": "string", "description": "Sender Firebase Auth UID." },
+        "senderName": { "type": "string", "description": "Sender display name." },
+        "senderPhotoUrl": { "type": "string", "description": "Optional sender avatar URL." },
+        "text": { "type": "string", "description": "Message text." },
+        "roomVisibility": { "type": "string", "enum": ["PUBLIC", "PRIVATE"], "description": "Denormalized room visibility." },
+        "roomMemberUids": { "type": "array", "description": "Denormalized room member UIDs." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on send." }
+      },
+      "required": ["roomId", "userId", "senderName", "text", "roomVisibility", "roomMemberUids", "createdAt"]
+    },
+    "Artisan": {
+      "title": "Artisan",
+      "description": "Community artisan listing with skill, location, and contact phone.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Creator Firebase Auth UID, or 'guest' when added by a guest." },
+        "name": { "type": "string", "description": "Artisan display or business name." },
+        "skill": { "type": "string", "description": "Primary craft or trade skill." },
+        "location": { "type": "string", "description": "City, neighborhood, or service location." },
+        "phone": { "type": "string", "description": "Contact phone number." },
+        "bio": { "type": "string", "description": "Optional short description of services." },
+        "photoUrl": { "type": "string", "description": "Optional avatar URL." },
+        "visibility": { "type": "string", "enum": ["PUBLIC"], "description": "Directory visibility." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": ["userId", "name", "skill", "location", "phone", "bio", "visibility", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/PrivateUser" },
+      "description": "Private user documents isolated to each owner."
+    },
+    "/publicProfiles/{userId}": {
+      "schema": { "$ref": "#/entities/PublicProfile" },
+      "description": "Public community member profiles without PII."
+    },
+    "/posts/{postId}": {
+      "schema": { "$ref": "#/entities/Post" },
+      "description": "Community posts and idea pitches."
+    },
+    "/posts/{postId}/likes/{likeUserId}": {
+      "schema": { "$ref": "#/entities/PostLike" },
+      "description": "Per-user post likes."
+    },
+    "/posts/{postId}/comments/{commentId}": {
+      "schema": { "$ref": "#/entities/PostComment" },
+      "description": "Comments on posts and ideas."
+    },
+    "/chatRooms/{roomId}": {
+      "schema": { "$ref": "#/entities/ChatRoom" },
+      "description": "Public lounges and private member chats."
+    },
+    "/chatRooms/{roomId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Messages within a chat room."
+    },
+    "/artisans/{artisanId}": {
+      "schema": { "$ref": "#/entities/Artisan" },
+      "description": "Public directory of community artisans with skill, location, and phone."
+    }
+  }
+}

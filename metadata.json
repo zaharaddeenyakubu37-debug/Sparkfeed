@@ -1,0 +1,6 @@
+{
+  "name": "SparkFeed",
+  "description": "A social community app for sharing posts, pitching ideas, and chatting in real time.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,351 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: deny everything by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isValidPrivateUser(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 60 &&
+             (!('email' in data) || (data.email is string && data.email.size() <= 120)) &&
+             (!('bio' in data) || (data.bio is string && data.bio.size() <= 240)) &&
+             (!('photoUrl' in data) || (data.photoUrl is string && data.photoUrl.size() <= 500)) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidPublicProfile(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 60 &&
+             data.headline is string && data.headline.size() <= 120 &&
+             data.bio is string && data.bio.size() <= 240 &&
+             (!('photoUrl' in data) || (data.photoUrl is string && data.photoUrl.size() <= 500)) &&
+             data.visibility == 'PUBLIC' &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidPost(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 60 &&
+             (!('authorPhotoUrl' in data) || (data.authorPhotoUrl is string && data.authorPhotoUrl.size() <= 500)) &&
+             data.postType in ['POST', 'IDEA'] &&
+             data.title is string && data.title.size() <= 120 &&
+             (data.postType == 'POST' || data.title.size() >= 1) &&
+             data.content is string && data.content.size() >= 1 && data.content.size() <= 1500 &&
+             data.category in ['Tech', 'Design', 'Business', 'Community', 'Creative', 'Life'] &&
+             data.ideaStage in ['NONE', 'SPARK', 'EXPLORING', 'BUILDING', 'LAUNCHED'] &&
+             data.visibility == 'PUBLIC' &&
+             data.likesCount is int && data.likesCount >= 0 &&
+             data.commentsCount is int && data.commentsCount >= 0 &&
+             (!('lastCommentId' in data) || isValidId(data.lastCommentId)) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidPostLike(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.postId is string && isValidId(data.postId) &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    function isValidPostComment(data) {
+      return data.postId is string && isValidId(data.postId) &&
+             data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 60 &&
+             (!('authorPhotoUrl' in data) || (data.authorPhotoUrl is string && data.authorPhotoUrl.size() <= 500)) &&
+             data.text is string && data.text.size() >= 1 && data.text.size() <= 600 &&
+             data.visibility == 'PUBLIC' &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    function isValidChatRoom(data) {
+      return data.name is string && data.name.size() >= 1 && data.name.size() <= 60 &&
+             data.topic is string && data.topic.size() >= 1 && data.topic.size() <= 30 &&
+             data.description is string && data.description.size() <= 160 &&
+             data.visibility in ['PUBLIC', 'PRIVATE'] &&
+             data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 128 &&
+             data.memberUids is list && data.memberUids.size() >= 1 && data.memberUids.size() <= 50 &&
+             data.memberUids[0] is string &&
+             data.lastMessageText is string && data.lastMessageText.size() <= 200 &&
+             data.lastMessageSenderName is string && data.lastMessageSenderName.size() <= 60 &&
+             (!('lastMessageId' in data) || isValidId(data.lastMessageId)) &&
+             data.messageCount is int && data.messageCount >= 0 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidChatMessage(data) {
+      return data.roomId is string && isValidId(data.roomId) &&
+             data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.senderName is string && data.senderName.size() >= 1 && data.senderName.size() <= 60 &&
+             (!('senderPhotoUrl' in data) || (data.senderPhotoUrl is string && data.senderPhotoUrl.size() <= 500)) &&
+             data.text is string && data.text.size() >= 1 && data.text.size() <= 800 &&
+             data.roomVisibility in ['PUBLIC', 'PRIVATE'] &&
+             data.roomMemberUids is list && data.roomMemberUids.size() >= 1 && data.roomMemberUids.size() <= 50 &&
+             data.roomMemberUids[0] is string &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    function isValidArtisan(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 60 &&
+             data.skill is string && data.skill.size() >= 1 && data.skill.size() <= 80 &&
+             data.location is string && data.location.size() >= 1 && data.location.size() <= 100 &&
+             data.phone is string && data.phone.size() >= 3 && data.phone.size() <= 30 &&
+             data.bio is string && data.bio.size() <= 240 &&
+             (!('photoUrl' in data) || (data.photoUrl is string && data.photoUrl.size() <= 500)) &&
+             data.visibility == 'PUBLIC' &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    // 1. Private User Account (PII isolated to owner)
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+      allow list: if isSignedIn() && request.auth.uid == userId;
+
+      allow create: if isSignedIn() &&
+                       isValidId(userId) &&
+                       request.auth.uid == userId &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll(['userId', 'displayName', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'displayName', 'email', 'bio', 'photoUrl', 'createdAt', 'updatedAt']) &&
+                       isValidPrivateUser(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(userId) &&
+                       isValidPrivateUser(incoming()) &&
+                       request.auth.uid == userId &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'bio', 'photoUrl', 'updatedAt']);
+
+      allow delete: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+    }
+
+    // 2. Public Profiles (No PII)
+    match /publicProfiles/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (existing().visibility == 'PUBLIC' || request.auth.uid == userId);
+      allow list: if isSignedIn() && (resource.data.visibility == 'PUBLIC' || resource.data.userId == request.auth.uid);
+
+      allow create: if isSignedIn() &&
+                       isValidId(userId) &&
+                       request.auth.uid == userId &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll(['userId', 'displayName', 'headline', 'bio', 'visibility', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'displayName', 'headline', 'bio', 'photoUrl', 'visibility', 'createdAt', 'updatedAt']) &&
+                       isValidPublicProfile(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(userId) &&
+                       isValidPublicProfile(incoming()) &&
+                       request.auth.uid == userId &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'headline', 'bio', 'photoUrl', 'visibility', 'updatedAt']);
+
+      allow delete: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+    }
+
+    // 3. Posts & Ideas
+    match /posts/{postId} {
+      allow get: if isSignedIn() && isValidId(postId) && (existing().visibility == 'PUBLIC' || existing().userId == request.auth.uid);
+      allow list: if isSignedIn() && (resource.data.visibility == 'PUBLIC' || resource.data.userId == request.auth.uid);
+
+      allow create: if isSignedIn() &&
+                       isValidId(postId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().likesCount == 0 &&
+                       incoming().commentsCount == 0 &&
+                       incoming().keys().hasAll(['userId', 'authorName', 'postType', 'title', 'content', 'category', 'ideaStage', 'visibility', 'likesCount', 'commentsCount', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'authorName', 'authorPhotoUrl', 'postType', 'title', 'content', 'category', 'ideaStage', 'visibility', 'likesCount', 'commentsCount', 'createdAt', 'updatedAt']) &&
+                       isValidPost(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(postId) &&
+                       isValidPost(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt && (
+                         // Action: Author edits post/idea
+                         (existing().userId == request.auth.uid &&
+                          incoming().diff(existing()).affectedKeys().hasOnly(['title', 'content', 'category', 'ideaStage', 'postType', 'updatedAt'])) ||
+                         // Action: Community member likes post atomically
+                         (existing().visibility == 'PUBLIC' &&
+                          incoming().diff(existing()).affectedKeys().hasOnly(['likesCount', 'updatedAt']) &&
+                          incoming().likesCount == existing().likesCount + 1 &&
+                          !exists(/databases/$(database)/documents/posts/$(postId)/likes/$(request.auth.uid)) &&
+                          existsAfter(/databases/$(database)/documents/posts/$(postId)/likes/$(request.auth.uid))) ||
+                         // Action: Community member unlikes post atomically
+                         (existing().visibility == 'PUBLIC' &&
+                          incoming().diff(existing()).affectedKeys().hasOnly(['likesCount', 'updatedAt']) &&
+                          incoming().likesCount == existing().likesCount - 1 &&
+                          incoming().likesCount >= 0 &&
+                          exists(/databases/$(database)/documents/posts/$(postId)/likes/$(request.auth.uid)) &&
+                          !existsAfter(/databases/$(database)/documents/posts/$(postId)/likes/$(request.auth.uid))) ||
+                         // Action: Community member comments atomically
+                         (existing().visibility == 'PUBLIC' &&
+                          incoming().diff(existing()).affectedKeys().hasOnly(['commentsCount', 'lastCommentId', 'updatedAt']) &&
+                          incoming().commentsCount == existing().commentsCount + 1 &&
+                          'lastCommentId' in incoming() &&
+                          isValidId(incoming().lastCommentId) &&
+                          existsAfter(/databases/$(database)/documents/posts/$(postId)/comments/$(incoming().lastCommentId)))
+                       );
+
+      allow delete: if isSignedIn() && isValidId(postId) && existing().userId == request.auth.uid;
+
+      // 4. Likes Subcollection
+      match /likes/{likeUserId} {
+        allow get: if isSignedIn() && isValidId(postId) && isValidId(likeUserId) && request.auth.uid == likeUserId;
+        allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+
+        allow create: if isSignedIn() &&
+                         isValidId(postId) &&
+                         isValidId(likeUserId) &&
+                         request.auth.uid == likeUserId &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().postId == postId &&
+                         incoming().keys().hasAll(['userId', 'postId', 'createdAt']) &&
+                         incoming().keys().hasOnly(['userId', 'postId', 'createdAt']) &&
+                         isValidPostLike(incoming()) &&
+                         exists(/databases/$(database)/documents/posts/$(postId));
+
+        allow update: if false;
+
+        allow delete: if isSignedIn() &&
+                         isValidId(postId) &&
+                         isValidId(likeUserId) &&
+                         request.auth.uid == likeUserId &&
+                         existing().userId == request.auth.uid;
+      }
+
+      // 5. Comments Subcollection
+      match /comments/{commentId} {
+        allow get: if isSignedIn() && isValidId(postId) && isValidId(commentId) && (existing().visibility == 'PUBLIC' || existing().userId == request.auth.uid);
+        allow list: if isSignedIn() && (resource.data.visibility == 'PUBLIC' || resource.data.userId == request.auth.uid);
+
+        allow create: if isSignedIn() &&
+                         isValidId(postId) &&
+                         isValidId(commentId) &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().postId == postId &&
+                         incoming().keys().hasAll(['postId', 'userId', 'authorName', 'text', 'visibility', 'createdAt']) &&
+                         incoming().keys().hasOnly(['postId', 'userId', 'authorName', 'authorPhotoUrl', 'text', 'visibility', 'createdAt']) &&
+                         isValidPostComment(incoming()) &&
+                         exists(/databases/$(database)/documents/posts/$(postId));
+
+        allow update: if false;
+
+        allow delete: if isSignedIn() && isValidId(postId) && isValidId(commentId) && existing().userId == request.auth.uid;
+      }
+    }
+
+    // Collection group rule for user's own likes
+    match /{path=**}/likes/{likeId} {
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+    }
+
+    // 6. Chat Rooms (Public Lounges & Private Member Chats)
+    match /chatRooms/{roomId} {
+      allow get: if isSignedIn() && isValidId(roomId) && (existing().visibility == 'PUBLIC' || request.auth.uid in existing().memberUids);
+      allow list: if isSignedIn() && (resource.data.visibility == 'PUBLIC' || request.auth.uid in resource.data.memberUids);
+
+      allow create: if isSignedIn() &&
+                       isValidId(roomId) &&
+                       incoming().createdBy == request.auth.uid &&
+                       request.auth.uid in incoming().memberUids &&
+                       incoming().messageCount == 0 &&
+                       incoming().keys().hasAll(['name', 'topic', 'description', 'visibility', 'createdBy', 'memberUids', 'lastMessageText', 'lastMessageSenderName', 'messageCount', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['name', 'topic', 'description', 'visibility', 'createdBy', 'memberUids', 'lastMessageText', 'lastMessageSenderName', 'messageCount', 'createdAt', 'updatedAt']) &&
+                       isValidChatRoom(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(roomId) &&
+                       isValidChatRoom(incoming()) &&
+                       incoming().createdBy == existing().createdBy &&
+                       incoming().createdAt == existing().createdAt && (
+                         // Action: Creator edits room info
+                         (existing().createdBy == request.auth.uid &&
+                          incoming().diff(existing()).affectedKeys().hasOnly(['name', 'topic', 'description', 'updatedAt'])) ||
+                         // Action: Member or public participant sends message atomically
+                         ((existing().visibility == 'PUBLIC' || request.auth.uid in existing().memberUids) &&
+                          incoming().diff(existing()).affectedKeys().hasOnly(['lastMessageText', 'lastMessageSenderName', 'lastMessageId', 'messageCount', 'updatedAt']) &&
+                          incoming().messageCount == existing().messageCount + 1 &&
+                          'lastMessageId' in incoming() &&
+                          isValidId(incoming().lastMessageId) &&
+                          existsAfter(/databases/$(database)/documents/chatRooms/$(roomId)/messages/$(incoming().lastMessageId)))
+                       );
+
+      allow delete: if isSignedIn() && isValidId(roomId) && existing().createdBy == request.auth.uid;
+
+      // 7. Chat Messages Subcollection
+      match /messages/{messageId} {
+        allow get: if isSignedIn() && isValidId(roomId) && isValidId(messageId) && (existing().roomVisibility == 'PUBLIC' || request.auth.uid in existing().roomMemberUids);
+        allow list: if isSignedIn() && (resource.data.roomVisibility == 'PUBLIC' || request.auth.uid in resource.data.roomMemberUids);
+
+        allow create: if isSignedIn() &&
+                         isValidId(roomId) &&
+                         isValidId(messageId) &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().roomId == roomId &&
+                         incoming().keys().hasAll(['roomId', 'userId', 'senderName', 'text', 'roomVisibility', 'roomMemberUids', 'createdAt']) &&
+                         incoming().keys().hasOnly(['roomId', 'userId', 'senderName', 'senderPhotoUrl', 'text', 'roomVisibility', 'roomMemberUids', 'createdAt']) &&
+                         isValidChatMessage(incoming()) &&
+                         exists(/databases/$(database)/documents/chatRooms/$(roomId)) &&
+                         get(/databases/$(database)/documents/chatRooms/$(roomId)).data.visibility == incoming().roomVisibility &&
+                         get(/databases/$(database)/documents/chatRooms/$(roomId)).data.memberUids == incoming().roomMemberUids &&
+                         (incoming().roomVisibility == 'PUBLIC' || request.auth.uid in incoming().roomMemberUids);
+
+        allow update: if false;
+
+        allow delete: if isSignedIn() && isValidId(roomId) && isValidId(messageId) && existing().userId == request.auth.uid;
+      }
+    }
+
+    // 8. Artisans Directory (publicly readable; signed-in or guest creation; updates/deletes strictly owner-authenticated)
+    match /artisans/{artisanId} {
+      allow get: if isValidId(artisanId) && (existing().visibility == 'PUBLIC' || (isSignedIn() && existing().userId == request.auth.uid));
+      allow list: if resource.data.visibility == 'PUBLIC' || (isSignedIn() && resource.data.userId == request.auth.uid);
+
+      allow create: if isValidId(artisanId) &&
+                       ((isSignedIn() && incoming().userId == request.auth.uid) ||
+                        (!isSignedIn() && incoming().userId == 'guest')) &&
+                       incoming().keys().hasAll(['userId', 'name', 'skill', 'location', 'phone', 'bio', 'visibility', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'name', 'skill', 'location', 'phone', 'bio', 'photoUrl', 'visibility', 'createdAt', 'updatedAt']) &&
+                       isValidArtisan(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(artisanId) &&
+                       isValidArtisan(incoming()) &&
+                       existing().userId == request.auth.uid &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['name', 'skill', 'location', 'phone', 'bio', 'photoUrl', 'updatedAt']);
+
+      allow delete: if isSignedIn() && isValidId(artisanId) && existing().userId == request.auth.uid;
+    }
+  }
+}
