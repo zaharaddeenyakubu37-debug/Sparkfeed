@@ -161,8 +161,7 @@ private fun SparkFeedShell(
                 val app = checkNotNull(this[APPLICATION_KEY]) {
                     "APPLICATION_KEY missing from CreationExtras"
                 }
-                val databaseId = app.getString(R.string.firestore_database_id)
-                val db = FirebaseFirestore.getInstance(databaseId)
+                val db = try { FirebaseFirestore.getInstance(try { app.getString(R.string.firestore_database_id) } catch (e: Exception) { "(default)" }) } catch (e: Exception) { FirebaseFirestore.getInstance() }
                 SparkViewModel(
                     repository = SocialRepository(db),
                     currentUserId = uid,
