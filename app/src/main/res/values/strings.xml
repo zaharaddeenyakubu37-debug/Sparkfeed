@@ -20,4 +20,5 @@
     <string name="empty_artisans_title">No artisans listed yet</string>
     <string name="empty_artisans_subtitle">List your craft skill, location, and phone so the community can reach you.</string>
     <string name="continue_as_guest">Continue as Guest</string>
+<string name="default_web_client_id">YOUR_WEB_CLIENT_ID</string>/resources>
 </resources>
