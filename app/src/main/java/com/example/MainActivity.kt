@@ -158,9 +158,9 @@ private fun SparkFeedShell(
         key = uid.ifBlank { "guest" },
         factory = viewModelFactory {
             initializer {
-                val app = checkNotNull(this[APPLICATION_KEY]) {
-                    "APPLICATION_KEY missing from CreationExtras"
-                }
+    val app = Application()
+
+
                 val db = try { FirebaseFirestore.getInstance(try { app.getString(R.string.firestore_database_id) } catch (e: Exception) { "(default)" }) } catch (e: Exception) { FirebaseFirestore.getInstance() }
                 SparkViewModel(
                     repository = SocialRepository(db),
