@@ -106,15 +106,8 @@ fun AppContent() {
     var isGuestMode by remember { mutableStateOf(false) }
 
     DisposableEffect(Unit) {
-        val listener = FirebaseAuth.AuthStateListener { auth ->
-            currentUser = auth.currentUser
-            if (auth.currentUser != null) {
-                isGuestMode = false
-            }
-        }
-        Firebase.auth.addAuthStateListener(listener)
-        onDispose { Firebase.auth.removeAuthStateListener(listener) }
-    }
+isGuestMode = true
+onDispose { }}
 
     val user = currentUser
     if (user == null && !isGuestMode) {
