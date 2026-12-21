@@ -148,7 +148,7 @@ private fun SparkFeedShell(
     val fallbackPhoto = user?.photoUrl?.toString()
 
    val context = LocalContext.current 
-    val app = context.applicationContext as android.app.Application val viewModel: SparkViewModel = viewModel(
+    val app = context.applicationContext as android.app.Application
        val viewModel: SparkViewModel = viewModel( key = uid.ifBlank { "guest" },
         factory = viewModelFactory {
             initializer {
