@@ -147,11 +147,12 @@ private fun SparkFeedShell(
         ?: if (isGuest) "Guest" else "Creator"
     val fallbackPhoto = user?.photoUrl?.toString()
 
-    val viewModel: SparkViewModel = viewModel(
-        key = uid.ifBlank { "guest" },
+   val context = LocalContext.current 
+    val app = context.applicationContext as android.app.Application val viewModel: SparkViewModel = viewModel(
+       val viewModel: SparkViewModel = viewModel( key = uid.ifBlank { "guest" },
         factory = viewModelFactory {
             initializer {
-    val app = android.app. Application()
+    
 
 
                 val db = try { FirebaseFirestore.getInstance(try { app.getString(R.string.firestore_database_id) } catch (e: Exception) { "(default)" }) } catch (e: Exception) { FirebaseFirestore.getInstance() }
