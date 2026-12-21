@@ -94,7 +94,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             SparkFeedTheme {
-               Text("SparkFeed Works") 
+            AppContent()    
             }
         }
     }
