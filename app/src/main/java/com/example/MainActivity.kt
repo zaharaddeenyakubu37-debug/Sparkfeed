@@ -102,37 +102,33 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun AppContent() {
-    var currentUser by remember { mutableStateOf(Firebase.auth.currentUser) }
-    var isGuestMode by remember { mutableStateOf(false) }
+var currentUser by remember { mutableStateOf(Firebase.auth.currentUser) }
+var isGuestMode by remember { mutableStateOf(false) }
 
-    DisposableEffect(Unit) {
-isGuestMode = true
-onDispose { }}
-
-    val user = currentUser
-    if (user == null && !isGuestMode) {
-        AuthScreen(
-            onAuthSuccess = {
-                currentUser = Firebase.auth.currentUser
-                isGuestMode = false
-            },
-            onContinueAsGuest = { isGuestMode = true }
-        )
-    } else {
-        val sessionKey = user?.uid ?: "guest"
-        key(sessionKey) {
-            SparkFeedShell(
-                user = user,
-                isGuest = user == null,
-                onAuthSuccess = {
-                    currentUser = Firebase.auth.currentUser
-                    isGuestMode = false
-                },
-                onExitGuest = { isGuestMode = false }
-            )
-        }
-    }
+DisposableEffect(Unit) {
+isGuestMode = false
+onDispose { }
 }
+
+val user = currentUser
+if (user == null && !isGuestMode) {
+AuthScreen(
+onAuthSuccess = { currentUser = Firebase.auth.currentUser
+isGuestMode = false },
+onContinueAsGuest = { isGuestMode = true }
+)
+} else {
+SparkFeedShell(
+user = user,
+isGuest = isGuestMode,
+onAuthSuccess = { currentUser = Firebase.auth.currentUser; isGuestMode = false },
+onExitGuest = { isGuestMode = false }
+)
+
+
+}
+    }
+
 
 @Composable
 private fun SparkFeedShell(
